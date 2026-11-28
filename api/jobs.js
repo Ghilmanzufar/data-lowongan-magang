@@ -97,6 +97,17 @@ function saveLocalDatabase(jobs) {
 // Preload on require
 loadLocalDatabase();
 
+function decodeHtml(str) {
+  return (str || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#039;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .trim();
+}
+
 const IT_MAJOR_REGEX = /(teknik\s+)?informatika|ilmu\s+komputer|computer\s+science|sistem\s+informasi|rekayasa\s+perangkat\s+lunak|software\s+engineering|teknologi\s+informasi|manajemen\s+informatika|teknik\s+komputer|sistem\s+komputer|rekayasa\s+sistem\s+komputer/i;
 
 const NON_IT_MAJOR_REGEX = /(administrasi\s+bisnis|administrasi\s+perkantoran|administrasi\s+niaga|akuntansi|keuangan|manajemen\s+keuangan|manajemen\s+pemasaran|manajemen\s+bisnis|manajemen\s+sdm|ekonomi|hukum|kedokteran|keperawatan|kebidanan|farmasi|kesehatan|teknik\s+mesin|teknik\s+sipil|teknik\s+industri|pertanian|peternakan|agribisnis|perhotelan|pariwisata|tata\s+boga|psikologi|hubungan\s+internasional)/i;
@@ -106,6 +117,10 @@ const PURE_IT_TITLE_REGEX = /^(it\s+|information\s+technology|software|web|full\
 function isITJob(job) {
   const major = (job.major || '').trim();
   const title = (job.title || '').trim();
+
+  // Exclude non-IT medical records (Perekam Medis / RMIK)
+  if (/rekam\s*med|perekam\s*med/i.test(title)) return false;
+  if (/rekam\s*med|perekam\s*med/i.test(major) && !/teknik\s+informatika|sistem\s+informasi|ilmu\s+komputer/i.test(major)) return false;
 
   // 1. Jika syarat jurusan secara eksplisit mencantumkan rumpun Informatika/Ilkom/SI/TI/RPL/Teknik Komputer
   if (IT_MAJOR_REGEX.test(major)) {
@@ -157,16 +172,16 @@ function parseCards(html) {
     const cardHtml = match[2];
 
     const titleMatch = cardHtml.match(/<h3[^>]*>([\s\S]*?)<\/h3>/);
-    const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').trim() : '';
+    const title = titleMatch ? decodeHtml(titleMatch[1].replace(/<[^>]+>/g, '')) : '';
 
     const companyMatch = cardHtml.match(/<p class="text-sm font-medium text-foreground">([\s\S]*?)<\/p>/);
-    const company = companyMatch ? companyMatch[1].replace(/<[^>]+>/g, '').trim() : '';
+    const company = companyMatch ? decodeHtml(companyMatch[1].replace(/<[^>]+>/g, '')) : '';
 
     const majorMatch = cardHtml.match(/<p class="text-sm text-muted-foreground truncate">([\s\S]*?)<\/p>/);
-    const major = majorMatch ? majorMatch[1].replace(/<[^>]+>/g, '').trim() : '';
+    const major = majorMatch ? decodeHtml(majorMatch[1].replace(/<[^>]+>/g, '')) : '';
 
     const locationMatch = cardHtml.match(/lucide-map-pin[^>]*>[\s\S]*?<\/svg>\s*([^<]+)/);
-    const location = locationMatch ? locationMatch[1].trim() : '';
+    const location = locationMatch ? decodeHtml(locationMatch[1]) : '';
 
     const degreeMatch = cardHtml.match(/lucide-graduation-cap[^>]*>[\s\S]*?<\/svg>\s*<span>([^<]+)<\/span>/);
     const degree = degreeMatch ? degreeMatch[1].trim() : 'Sarjana';
