@@ -213,7 +213,7 @@
   // --- Stats and Counters Update ---
   function updateGlobalStats(data) {
     const total = state.jobs.length;
-    const highChanceCount = state.jobs.filter(j => j.opportunityRate >= 50).length;
+    const highChanceCount = state.jobs.filter(j => j.opportunityRate >= 20).length;
 
     el.statTotalJobs.textContent = total;
     el.statHighChance.textContent = highChanceCount;
@@ -254,9 +254,11 @@
 
     // Opportunity level filter
     if (state.activeOpportunity === 'high') {
-      list = list.filter(j => j.opportunityRate >= 50);
+      list = list.filter(j => j.opportunityRate >= 20);
     } else if (state.activeOpportunity === 'medium') {
-      list = list.filter(j => j.opportunityRate >= 20 && j.opportunityRate < 50);
+      list = list.filter(j => j.opportunityRate >= 10 && j.opportunityRate < 20);
+    } else if (state.activeOpportunity === 'low') {
+      list = list.filter(j => j.opportunityRate < 10);
     }
 
     // Community filter
@@ -290,7 +292,15 @@
     list.sort((a, b) => {
       switch (state.sortBy) {
         case 'opportunity-desc':
-          return (b.opportunityRate || 0) - (a.opportunityRate || 0);
+          if ((b.opportunityRate || 0) !== (a.opportunityRate || 0)) {
+            return (b.opportunityRate || 0) - (a.opportunityRate || 0);
+          }
+          return (a.applicants || 0) - (b.applicants || 0);
+        case 'opportunity-asc':
+          if ((a.opportunityRate || 0) !== (b.opportunityRate || 0)) {
+            return (a.opportunityRate || 0) - (b.opportunityRate || 0);
+          }
+          return (b.applicants || 0) - (a.applicants || 0);
         case 'applicants-asc':
           return (a.applicants || 0) - (b.applicants || 0);
         case 'quota-desc':
@@ -343,8 +353,16 @@
       el.activeFilterBadge.textContent = '🛡️ Bebas Catatan (Klik untuk reset)';
       el.activeFilterBadge.style.display = 'inline-block';
     } else if (state.activeOpportunity === 'high') {
-      el.resultsCountText.textContent = `Menampilkan ${jobs.length} lowongan dengan Peluang Sangat Besar (>= 50%)`;
-      el.activeFilterBadge.textContent = '🎯 Peluang Sangat Besar (Klik untuk lepas)';
+      el.resultsCountText.textContent = `Menampilkan ${jobs.length} lowongan dengan Peluang Terbesar (>= 20%)`;
+      el.activeFilterBadge.textContent = '🎯 Peluang Terbesar (Klik untuk lepas)';
+      el.activeFilterBadge.style.display = 'inline-block';
+    } else if (state.activeOpportunity === 'medium') {
+      el.resultsCountText.textContent = `Menampilkan ${jobs.length} lowongan dengan Peluang Sedang (10% - 19%)`;
+      el.activeFilterBadge.textContent = '🎯 Peluang Sedang (Klik untuk lepas)';
+      el.activeFilterBadge.style.display = 'inline-block';
+    } else if (state.activeOpportunity === 'low') {
+      el.resultsCountText.textContent = `Menampilkan ${jobs.length} lowongan dengan Peluang Terkecil (< 10%)`;
+      el.activeFilterBadge.textContent = '🎯 Peluang Terkecil (Klik untuk lepas)';
       el.activeFilterBadge.style.display = 'inline-block';
     } else if (state.locationFilter === 'jakarta, bekasi') {
       el.resultsCountText.textContent = `Menampilkan ${jobs.length} lowongan di Jakarta & Bekasi`;
@@ -749,8 +767,8 @@
   }
 
   function getChanceClass(rate) {
-    if (rate >= 50) return 'high';
-    if (rate >= 20) return 'medium';
+    if (rate >= 20) return 'high';
+    if (rate >= 10) return 'medium';
     return 'low';
   }
 
@@ -815,7 +833,7 @@
           if (state.locationFilter && state.locationFilter !== 'all') {
             const locTerms = state.locationFilter.toLowerCase().split(/[,|]/).map(t => t.trim()).filter(Boolean);
             const hasMatchesInLoc = state.jobs.some(j => {
-              if (j.opportunityRate < 50) return false;
+              if (j.opportunityRate < 20) return false;
               const jLoc = (j.location || '').toLowerCase();
               return locTerms.some(term => jLoc.includes(term));
             });
@@ -827,7 +845,7 @@
               el.filterLocation.value = '';
             }
           }
-          showToast('Menyaring lowongan Peluang Sangat Besar (>= 50%)');
+          showToast('Menyaring lowongan Peluang Terbesar (>= 20%)');
         }
         applyFiltersAndRender();
       });

@@ -573,9 +573,11 @@ module.exports = async function handler(req, res) {
   }
 
   if (opportunity === 'high') {
-    filtered = filtered.filter(j => j.opportunityRate >= 50);
+    filtered = filtered.filter(j => j.opportunityRate >= 20);
   } else if (opportunity === 'medium') {
-    filtered = filtered.filter(j => j.opportunityRate >= 20 && j.opportunityRate < 50);
+    filtered = filtered.filter(j => j.opportunityRate >= 10 && j.opportunityRate < 20);
+  } else if (opportunity === 'low') {
+    filtered = filtered.filter(j => j.opportunityRate < 10);
   }
 
   if (community === 'clean') {

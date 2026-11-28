@@ -37,9 +37,9 @@
           <span class="stat-value" id="stat-total-jobs">-</span>
           <span class="stat-label">Lowongan IT Aktif</span>
         </button>
-        <button class="stat-box highlight" id="btn-stat-high-chance" title="Klik untuk menyaring lowongan Peluang Sangat Besar (&gt;= 50%)" aria-label="Filter lowongan Peluang Sangat Besar">
+        <button class="stat-box highlight" id="btn-stat-high-chance" title="Klik untuk menyaring lowongan Peluang Terbesar (&gt;= 20%)" aria-label="Filter lowongan Peluang Terbesar">
           <span class="stat-value" id="stat-high-chance">-</span>
-          <span class="stat-label">Peluang Sangat Besar</span>
+          <span class="stat-label">Peluang Terbesar</span>
         </button>
         <button class="bookmark-nav-btn" id="btn-show-bookmarks" aria-label="Lihat bookmark lowongan tersimpan">
           <span class="bookmark-icon">⭐</span>
@@ -124,8 +124,9 @@
           <label for="filter-opportunity">Status Peluang:</label>
           <select id="filter-opportunity" class="custom-select">
             <option value="all">Semua Peluang</option>
-            <option value="high">🟢 Peluang Sangat Besar (&gt;= 50%)</option>
-            <option value="medium">🟡 Peluang Sedang (20% - 49%)</option>
+            <option value="high">🟢 Peluang Terbesar (&gt;= 20%)</option>
+            <option value="medium">🟡 Peluang Sedang (10% - 19%)</option>
+            <option value="low">🔴 Peluang Terkecil (&lt; 10%)</option>
           </select>
         </div>
 
@@ -171,7 +172,8 @@
       <div class="sort-selector">
         <label for="sort-select">Urutan:</label>
         <select id="sort-select" class="custom-select compact">
-          <option value="opportunity-desc">Peluang Tertinggi</option>
+          <option value="opportunity-desc" selected>Peluang Terbesar ke Terkecil</option>
+          <option value="opportunity-asc">Peluang Terkecil ke Terbesar</option>
           <option value="applicants-asc">Pelamar Paling Sedikit</option>
           <option value="quota-desc">Kuota Paling Banyak</option>
           <option value="title-asc">Nama Posisi (A-Z)</option>
